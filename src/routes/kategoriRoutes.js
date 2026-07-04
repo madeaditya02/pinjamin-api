@@ -11,6 +11,20 @@ const { index, store, update, destroy } = require('../controllers/kategoriContro
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         data:
+ *                           type: array
+ *                           items:
+ *                             $ref: '#/components/schemas/Kategori'
  * /api/admin/kategori:
  *   post:
  *     tags: [Admin]
@@ -29,6 +43,15 @@ const { index, store, update, destroy } = require('../controllers/kategoriContro
  *     responses:
  *       201:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       $ref: '#/components/schemas/Kategori'
  * /api/admin/kategori/{id}:
  *   put:
  *     tags: [Admin]
@@ -52,6 +75,15 @@ const { index, store, update, destroy } = require('../controllers/kategoriContro
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       $ref: '#/components/schemas/Kategori'
  *   delete:
  *     tags: [Admin]
  *     summary: Hapus kategori
@@ -65,6 +97,10 @@ const { index, store, update, destroy } = require('../controllers/kategoriContro
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiResponse'
  */
 router.get('/kategori', index);
 router.post('/admin/kategori', auth('admin'), store);

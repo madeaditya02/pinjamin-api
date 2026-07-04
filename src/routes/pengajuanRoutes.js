@@ -30,13 +30,19 @@ const { store, me, detailMe, organizationList, statusUpdate, returnBorrow } = re
  *               items:
  *                 type: array
  *                 items:
- *                   type: object
- *                   properties:
- *                     inventaris_id: { type: integer, example: 5 }
- *                     jumlah_dipinjam: { type: integer, example: 2 }
+ *                   $ref: '#/components/schemas/PengajuanItem'
  *     responses:
  *       201:
  *         description: Berhasil
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       $ref: '#/components/schemas/Pengajuan'
  * /api/pengajuan/me:
  *   get:
  *     tags: [Pengajuan]
@@ -53,6 +59,22 @@ const { store, me, detailMe, organizationList, statusUpdate, returnBorrow } = re
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         data:
+ *                           type: array
+ *                           items:
+ *                             $ref: '#/components/schemas/Pengajuan'
+ *                         pagination:
+ *                           $ref: '#/components/schemas/PaginationMeta'
  * /api/pengajuan/me/{id}:
  *   get:
  *     tags: [Pengajuan]
@@ -67,6 +89,10 @@ const { store, me, detailMe, organizationList, statusUpdate, returnBorrow } = re
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiResponse'
  * /api/organisasi/pengajuan:
  *   get:
  *     tags: [Pengajuan]
@@ -83,6 +109,22 @@ const { store, me, detailMe, organizationList, statusUpdate, returnBorrow } = re
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         data:
+ *                           type: array
+ *                           items:
+ *                             $ref: '#/components/schemas/Pengajuan'
+ *                         pagination:
+ *                           $ref: '#/components/schemas/PaginationMeta'
  * /api/organisasi/pengajuan/{id}/status:
  *   put:
  *     tags: [Pengajuan]
@@ -107,6 +149,10 @@ const { store, me, detailMe, organizationList, statusUpdate, returnBorrow } = re
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiResponse'
  * /api/organisasi/pengajuan/{id}/return:
  *   post:
  *     tags: [Pengajuan]
@@ -136,6 +182,10 @@ const { store, me, detailMe, organizationList, statusUpdate, returnBorrow } = re
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiResponse'
  */
 router.post('/pengajuan', auth(), store);
 router.get('/pengajuan/me', auth(), me);

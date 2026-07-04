@@ -14,24 +14,14 @@ const auth = require('../middlewares/auth');
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required: [name, email, password]
- *             properties:
- *               name:
- *                 type: string
- *                 example: Budi Santoso
- *               email:
- *                 type: string
- *                 example: budi@example.com
- *               password:
- *                 type: string
- *                 example: password123
- *               profile_photo:
- *                 type: string
- *                 example: https://example.com/photo.jpg
+ *             $ref: '#/components/schemas/RegisterRequest'
  *     responses:
  *       201:
  *         description: Registrasi berhasil
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiResponse'
  * /api/login:
  *   post:
  *     tags: [Auth]
@@ -42,18 +32,14 @@ const auth = require('../middlewares/auth');
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required: [email, password]
- *             properties:
- *               email:
- *                 type: string
- *                 example: admin@pinjamin.local
- *               password:
- *                 type: string
- *                 example: password123
+ *             $ref: '#/components/schemas/LoginRequest'
  *     responses:
  *       200:
  *         description: Login berhasil
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/AuthLoginResponse'
  * /api/logout:
  *   post:
  *     tags: [Auth]
@@ -64,6 +50,10 @@ const auth = require('../middlewares/auth');
  *     responses:
  *       200:
  *         description: Logout berhasil
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiResponse'
  * /api/me:
  *   get:
  *     tags: [Auth]
@@ -74,6 +64,10 @@ const auth = require('../middlewares/auth');
  *     responses:
  *       200:
  *         description: Profil berhasil diambil
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiResponse'
  */
 router.post('/register', register);
 router.post('/login', login);

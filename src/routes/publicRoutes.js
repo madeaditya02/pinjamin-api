@@ -22,6 +22,22 @@ const { available, orgAvailable } = require('../controllers/inventarisController
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         data:
+ *                           type: array
+ *                           items:
+ *                             $ref: '#/components/schemas/User'
+ *                         pagination:
+ *                           $ref: '#/components/schemas/PaginationMeta'
  * /api/inventaris/available:
  *   get:
  *     tags: [Public]
@@ -51,6 +67,22 @@ const { available, orgAvailable } = require('../controllers/inventarisController
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         data:
+ *                           type: array
+ *                           items:
+ *                             $ref: '#/components/schemas/Inventaris'
+ *                         pagination:
+ *                           $ref: '#/components/schemas/PaginationMeta'
  * /api/organisasi/{organisasi_id}/inventaris/available:
  *   get:
  *     tags: [Public]
@@ -71,6 +103,22 @@ const { available, orgAvailable } = require('../controllers/inventarisController
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         data:
+ *                           type: array
+ *                           items:
+ *                             $ref: '#/components/schemas/Inventaris'
+ *                         pagination:
+ *                           $ref: '#/components/schemas/PaginationMeta'
  */
 router.get('/organisasi', asyncHandler(async (req, res) => {
   const { page, limit, offset } = getPagination(req.query);

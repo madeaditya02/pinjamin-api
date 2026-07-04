@@ -23,6 +23,22 @@ const { indexUsers, storeUser, updateUserController, destroyUser } = require('..
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         data:
+ *                           type: array
+ *                           items:
+ *                             $ref: '#/components/schemas/User'
+ *                         pagination:
+ *                           $ref: '#/components/schemas/PaginationMeta'
  *   post:
  *     tags: [Admin]
  *     summary: Tambah user
@@ -43,6 +59,15 @@ const { indexUsers, storeUser, updateUserController, destroyUser } = require('..
  *     responses:
  *       201:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       $ref: '#/components/schemas/User'
  * /api/admin/users/{id}:
  *   put:
  *     tags: [Admin]
@@ -68,6 +93,15 @@ const { indexUsers, storeUser, updateUserController, destroyUser } = require('..
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       $ref: '#/components/schemas/User'
  *   delete:
  *     tags: [Admin]
  *     summary: Hapus user
@@ -81,6 +115,10 @@ const { indexUsers, storeUser, updateUserController, destroyUser } = require('..
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiResponse'
  */
 router.get('/admin/users', auth('admin'), indexUsers);
 router.post('/admin/users', auth('admin'), storeUser);

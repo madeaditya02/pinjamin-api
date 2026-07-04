@@ -27,6 +27,22 @@ const { listOrgInventaris, store, update, destroy } = require('../controllers/in
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       type: object
+ *                       properties:
+ *                         data:
+ *                           type: array
+ *                           items:
+ *                             $ref: '#/components/schemas/Inventaris'
+ *                         pagination:
+ *                           $ref: '#/components/schemas/PaginationMeta'
  *   post:
  *     tags: [Inventaris]
  *     summary: Tambah inventaris
@@ -50,6 +66,15 @@ const { listOrgInventaris, store, update, destroy } = require('../controllers/in
  *     responses:
  *       201:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       $ref: '#/components/schemas/Inventaris'
  * /api/organisasi/inventaris/{id}:
  *   put:
  *     tags: [Inventaris]
@@ -64,6 +89,10 @@ const { listOrgInventaris, store, update, destroy } = require('../controllers/in
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiResponse'
  *   delete:
  *     tags: [Inventaris]
  *     summary: Hapus inventaris
@@ -77,6 +106,10 @@ const { listOrgInventaris, store, update, destroy } = require('../controllers/in
  *     responses:
  *       200:
  *         description: OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiResponse'
  */
 router.get('/organisasi/inventaris', auth('organisasi'), listOrgInventaris);
 router.post('/organisasi/inventaris', auth('organisasi'), upload.single('gambar_inventaris'), store);
