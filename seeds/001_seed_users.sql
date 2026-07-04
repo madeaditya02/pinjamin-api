@@ -11,15 +11,15 @@ VALUES (
         'Admin Fakultas',
         'admin',
         'admin@pinjamin.local',
-        '$2b$10$CwTycUXWue0Thq9StjUM0uJ8dJQ9s6hYJxqK/7p3Q4xVxY9jJ7xg6',
+        '$2b$10$mz7bQYJjtUOUQkUj89IpGuJtdEjbR4frfQYA92Jfbp6OnQHCB/fJ.',
         NOW (),
         NULL
     ),
     (
         'Organisasi HIMAIF',
-        'organisasi himaif',
+        'organisasi',
         'himaif@pinjamin.local',
-        '$2b$10$CwTycUXWue0Thq9StjUM0uJ8dJQ9s6hYJxqK/7p3Q4xVxY9jJ7xg6',
+        '$2b$10$mz7bQYJjtUOUQkUj89IpGuJtdEjbR4frfQYA92Jfbp6OnQHCB/fJ.',
         NOW (),
         NULL
     ),
@@ -27,7 +27,7 @@ VALUES (
         'Mahasiswa Umum',
         'umum',
         'umum@pinjamin.local',
-        '$2b$10$CwTycUXWue0Thq9StjUM0uJ8dJQ9s6hYJxqK/7p3Q4xVxY9jJ7xg6',
+        '$2b$10$mz7bQYJjtUOUQkUj89IpGuJtdEjbR4frfQYA92Jfbp6OnQHCB/fJ.',
         NOW (),
         NULL
     )
