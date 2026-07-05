@@ -15,8 +15,10 @@ const available = asyncHandler(async (req, res) => {
 
 const listOrgInventaris = asyncHandler(async (req, res) => {
   const { page, limit, offset } = getPagination(req.query);
-  const data = await listInventaris({ ...req.query, limit, offset });
-  const total = await countInventaris(req.query);
+  const data = await listInventaris({ ...req.query, limit, offset, organisasi_id: req.user.user_id });
+  // const data = await listInventaris({ ...req.query, limit, offset });
+  // const total = await countInventaris(req.query);
+  const total = await countInventaris({ ...req.query, organisasi_id: req.user.user_id });
   return sendResponse(res, 200, 'success', 'Daftar inventaris', { data, pagination: { page, limit, total } });
 });
 
