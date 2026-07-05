@@ -1,7 +1,9 @@
 const router = require('express').Router();
 const auth = require('../middlewares/auth');
-const upload = require('../middlewares/upload');
-const { listOrgInventaris, store, update, destroy } = require('../controllers/inventarisController');
+const { createUpload } = require('../middlewares/upload');
+const { listOrgInventaris, detail, store, update, destroy } = require('../controllers/inventarisController');
+
+const uploadInventaris = createUpload('inventaris');
 
 /**
  * @swagger
@@ -62,7 +64,9 @@ const { listOrgInventaris, store, update, destroy } = require('../controllers/in
  *               jumlah_inventaris: { type: integer, example: 3 }
  *               harga_inventaris: { type: number, example: 2500000 }
  *               kondisi: { type: string, example: baik }
- *               gambar_inventaris: { type: string, format: binary }
+ *               gambar_inventaris:
+ *                 type: string
+ *                 format: binary
  *     responses:
  *       201:
  *         description: OK
@@ -86,13 +90,34 @@ const { listOrgInventaris, store, update, destroy } = require('../controllers/in
  *         name: id
  *         required: true
  *         schema: { type: integer, example: 5 }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               kategori_inventaris_id: { type: integer, example: 1 }
+ *               nama_inventaris: { type: string, example: Kamera Canon }
+ *               deskripsi_inventaris: { type: string, example: Kamera untuk dokumentasi kegiatan }
+ *               jumlah_inventaris: { type: integer, example: 3 }
+ *               harga_inventaris: { type: number, example: 2500000 }
+ *               kondisi: { type: string, example: baik }
+ *               gambar_inventaris:
+ *                 type: string
+ *                 format: binary
  *     responses:
  *       200:
  *         description: OK
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/ApiResponse'
+ *               allOf:
+ *                 - $ref: '#/components/schemas/ApiResponse'
+ *                 - type: object
+ *                   properties:
+ *                     data:
+ *                       $ref: '#/components/schemas/Inventaris'
  *   delete:
  *     tags: [Inventaris]
  *     summary: Hapus inventaris
@@ -112,8 +137,9 @@ const { listOrgInventaris, store, update, destroy } = require('../controllers/in
  *               $ref: '#/components/schemas/ApiResponse'
  */
 router.get('/organisasi/inventaris', auth('organisasi'), listOrgInventaris);
-router.post('/organisasi/inventaris', auth('organisasi'), upload.single('gambar_inventaris'), store);
-router.put('/organisasi/inventaris/:id', auth('organisasi'), upload.single('gambar_inventaris'), update);
+router.post('/organisasi/inventaris', auth('organisasi'), uploadInventaris.single('gambar_inventaris'), store);
+router.get('/organisasi/inventaris/:id', auth('organisasi'), detail);
+router.put('/organisasi/inventaris/:id', auth('organisasi'), uploadInventaris.single('gambar_inventaris'), update);
 router.delete('/organisasi/inventaris/:id', auth('organisasi'), destroy);
 
 module.exports = router;

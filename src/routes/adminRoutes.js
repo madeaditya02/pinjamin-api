@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const auth = require('../middlewares/auth');
-const { indexUsers, storeUser, updateUserController, destroyUser } = require('../controllers/adminController');
+const { indexUsers, showUser, storeUser, updateUserController, destroyUser } = require('../controllers/adminController');
 
 /**
  * @swagger
@@ -121,6 +121,7 @@ const { indexUsers, storeUser, updateUserController, destroyUser } = require('..
  *               $ref: '#/components/schemas/ApiResponse'
  */
 router.get('/admin/users', auth('admin'), indexUsers);
+router.get('/admin/users/:id', auth('admin'), showUser);
 router.post('/admin/users', auth('admin'), storeUser);
 router.put('/admin/users/:id', auth('admin'), updateUserController);
 router.delete('/admin/users/:id', auth('admin'), destroyUser);

@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const auth = require('../middlewares/auth');
-const { index, store, update, destroy } = require('../controllers/kategoriController');
+const { index, store, update, destroy, show } = require('../controllers/kategoriController');
 
 /**
  * @swagger
@@ -19,12 +19,9 @@ const { index, store, update, destroy } = require('../controllers/kategoriContro
  *                 - type: object
  *                   properties:
  *                     data:
- *                       type: object
- *                       properties:
- *                         data:
- *                           type: array
- *                           items:
- *                             $ref: '#/components/schemas/Kategori'
+ *                       type: array
+ *                       items:
+ *                         $ref: '#/components/schemas/Kategori'
  * /api/admin/kategori:
  *   post:
  *     tags: [Admin]
@@ -103,6 +100,7 @@ const { index, store, update, destroy } = require('../controllers/kategoriContro
  *               $ref: '#/components/schemas/ApiResponse'
  */
 router.get('/kategori', index);
+router.get('/kategori/:id', show);
 router.post('/admin/kategori', auth('admin'), store);
 router.put('/admin/kategori/:id', auth('admin'), update);
 router.delete('/admin/kategori/:id', auth('admin'), destroy);

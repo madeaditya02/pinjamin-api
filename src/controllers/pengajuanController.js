@@ -2,12 +2,33 @@ const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/appError');
 const { sendResponse } = require('../utils/response');
 const { getPagination } = require('../utils/pagination');
-const { createPengajuan, listPengajuanMe, countPengajuanMe, getPengajuanById, listPengajuanOrganisasi, countPengajuanOrganisasi, updatePengajuanStatus, returnPengajuan } = require('../services/pengajuanService');
+const { createPengajuan, listPengajuanMe, countPengajuanMe, getPengajuanById, getPengajuanOrganisasiDetail, listPengajuanOrganisasi, countPengajuanOrganisasi, updatePengajuanStatus, returnPengajuan } = require('../services/pengajuanService');
+
+const parseItems = (items) => {
+  if (Array.isArray(items)) return items;
+  if (typeof items === 'string') {
+    try {
+      const parsed = JSON.parse(items);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      return [];
+    }
+  }
+  return [];
+};
 
 const store = asyncHandler(async (req, res) => {
   const payload = req.body;
-  if (!Array.isArray(payload.items) || payload.items.length === 0) throw new AppError('items wajib diisi', 422);
-  const data = await createPengajuan({ ...payload, user_id: req.user.user_id, status: 'pending' });
+  const items = parseItems(payload.items);
+  if (items.length === 0) throw new AppError('items wajib diisi', 422);
+  if (!req.file) throw new AppError('surat_pengajuan wajib diupload', 422);
+  const data = await createPengajuan({
+    ...payload,
+    items,
+    user_id: req.user.user_id,
+    status: 'pending',
+    surat_pengajuan: `${process.env.APP_URL}/uploads/surat/${req.file.filename}`,
+  });
   return sendResponse(res, 201, 'success', 'Pengajuan berhasil dibuat', data);
 });
 
@@ -21,6 +42,11 @@ const me = asyncHandler(async (req, res) => {
 const detailMe = asyncHandler(async (req, res) => {
   const data = await getPengajuanById(req.params.id);
   return sendResponse(res, 200, 'success', 'Detail pengajuan', data);
+});
+
+const organizationDetail = asyncHandler(async (req, res) => {
+  const data = await getPengajuanOrganisasiDetail(req.params.id, req.user.user_id);
+  return sendResponse(res, 200, 'success', 'Detail pengajuan organisasi', data);
 });
 
 const organizationList = asyncHandler(async (req, res) => {
@@ -41,4 +67,4 @@ const returnBorrow = asyncHandler(async (req, res) => {
   return sendResponse(res, 200, 'success', 'Pengembalian berhasil diproses', null);
 });
 
-module.exports = { store, me, detailMe, organizationList, statusUpdate, returnBorrow };
+module.exports = { store, me, detailMe, organizationDetail, organizationList, statusUpdate, returnBorrow };

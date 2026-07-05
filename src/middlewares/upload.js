@@ -1,21 +1,27 @@
 const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
-const { uploadDir } = require('../config/env');
 
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+const ensureDirectory = (dir) => {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+};
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    const base = path.basename(file.originalname, ext).replace(/[^a-z0-9_-]/gi, '_');
-    cb(null, `${Date.now()}_${base}${ext}`);
-  },
-});
+const createUpload = (subdir) => {
+  const targetDir = path.join(process.cwd(), 'uploads', subdir);
+  ensureDirectory(targetDir);
 
-const upload = multer({ storage });
+  const storage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, targetDir),
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname);
+      const base = path.basename(file.originalname, ext).replace(/[^a-z0-9_-]/gi, '_');
+      cb(null, `${Date.now()}_${base}${ext}`);
+    },
+  });
 
-module.exports = upload;
+  return multer({ storage });
+};
+
+module.exports = { createUpload };

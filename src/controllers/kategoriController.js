@@ -2,11 +2,17 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendResponse } = require('../utils/response');
 const AppError = require('../utils/appError');
 const { getPagination } = require('../utils/pagination');
-const { listKategori, countKategori, createKategori, updateKategori, deleteKategori } = require('../services/kategoriService');
+const { listKategori, getKategoryById, countKategori, createKategori, updateKategori, deleteKategori } = require('../services/kategoriService');
 
 const index = asyncHandler(async (req, res) => {
   const data = await listKategori();
   return sendResponse(res, 200, 'success', 'Daftar kategori', data);
+});
+
+const show = asyncHandler(async (req, res) => {
+  const data = await getKategoryById(req.params.id);
+  if (!data) throw new AppError('Kategori tidak ditemukan', 404);
+  return sendResponse(res, 200, 'success', 'Detail kategori', data);
 });
 
 const store = asyncHandler(async (req, res) => {
@@ -26,4 +32,4 @@ const destroy = asyncHandler(async (req, res) => {
   return sendResponse(res, 200, 'success', 'Kategori berhasil dihapus', null);
 });
 
-module.exports = { index, store, update, destroy };
+module.exports = { index, show, store, update, destroy };

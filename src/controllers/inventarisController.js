@@ -2,7 +2,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/appError');
 const { sendResponse } = require('../utils/response');
 const { getPagination } = require('../utils/pagination');
-const { listInventaris, countInventaris, findAvailableInventaris, countAvailableInventaris, createInventaris, updateInventaris, deleteInventaris, getInventarisByOrg } = require('../services/inventarisService');
+const { listInventaris, countInventaris, findAvailableInventaris, countAvailableInventaris, createInventaris, updateInventaris, deleteInventaris, getInventarisByOrg, getInventarisById } = require('../services/inventarisService');
 
 const available = asyncHandler(async (req, res) => {
   const { page, limit, offset } = getPagination(req.query);
@@ -27,14 +27,20 @@ const orgAvailable = asyncHandler(async (req, res) => {
   return sendResponse(res, 200, 'success', 'Barang tersedia organisasi', { data, pagination: { page, limit, total } });
 });
 
+const detail = asyncHandler(async (req, res) => {
+  const data = await getInventarisById(req.params.id);
+  if (!data) throw new AppError('Inventaris tidak ditemukan', 404);
+  return sendResponse(res, 200, 'success', 'Detail inventaris', data);
+});
+
 const store = asyncHandler(async (req, res) => {
-  const payload = { ...req.body, organisasi_id: req.user.user_id, gambar_inventaris: req.file ? `/uploads/${req.file.filename}` : req.body.gambar_inventaris };
+  const payload = { ...req.body, organisasi_id: req.user.user_id, gambar_inventaris: req.file ? `${process.env.APP_URL}/uploads/inventaris/${req.file.filename}` : req.body.gambar_inventaris };
   const data = await createInventaris(payload);
   return sendResponse(res, 201, 'success', 'Inventaris berhasil ditambahkan', data);
 });
 
 const update = asyncHandler(async (req, res) => {
-  const payload = { ...req.body, gambar_inventaris: req.file ? `/uploads/${req.file.filename}` : req.body.gambar_inventaris };
+  const payload = { ...req.body, gambar_inventaris: req.file ? `${process.env.APP_URL}/uploads/inventaris/${req.file.filename}` : req.body.gambar_inventaris };
   const data = await updateInventaris(req.params.id, payload);
   return sendResponse(res, 200, 'success', 'Inventaris berhasil diubah', data);
 });
@@ -44,4 +50,4 @@ const destroy = asyncHandler(async (req, res) => {
   return sendResponse(res, 200, 'success', 'Inventaris berhasil dihapus', null);
 });
 
-module.exports = { available, listOrgInventaris, orgAvailable, store, update, destroy };
+module.exports = { available, listOrgInventaris, orgAvailable, detail, store, update, destroy };
