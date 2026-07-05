@@ -2,6 +2,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/appError');
 const { sendResponse } = require('../utils/response');
 const { getPagination } = require('../utils/pagination');
+const { put, del } = require('@vercel/blob');
 const { listInventaris, countInventaris, findAvailableInventaris, countAvailableInventaris, createInventaris, updateInventaris, deleteInventaris, getInventarisByOrg, getInventarisById } = require('../services/inventarisService');
 
 const available = asyncHandler(async (req, res) => {
@@ -36,20 +37,75 @@ const detail = asyncHandler(async (req, res) => {
 });
 
 const store = asyncHandler(async (req, res) => {
-  const payload = { ...req.body, organisasi_id: req.user.user_id, gambar_inventaris: req.file ? `${process.env.APP_URL}/uploads/inventaris/${req.file.filename}` : req.body.gambar_inventaris };
-  const data = await createInventaris(payload);
-  return sendResponse(res, 201, 'success', 'Inventaris berhasil ditambahkan', data);
+  try {
+    let gambarUrl = req.body.gambar_inventaris || null;
+    if (req.file) {
+      const safeName = req.file.originalname.replace(/[^a-z0-9._-]/gi, '_');
+      const blob = await put(`inventaris/${Date.now()}-${safeName}`, req.file.buffer, {
+        access: 'public',
+        contentType: req.file.mimetype,
+      });
+      gambarUrl = blob.url;
+    }
+
+    const payload = { ...req.body, organisasi_id: req.user.user_id, gambar_inventaris: gambarUrl };
+    const data = await createInventaris(payload);
+    return sendResponse(res, 201, 'success', 'Inventaris berhasil ditambahkan', data);
+  } catch (error) {
+    throw error;
+  }
 });
 
 const update = asyncHandler(async (req, res) => {
-  const payload = { ...req.body, gambar_inventaris: req.file ? `${process.env.APP_URL}/uploads/inventaris/${req.file.filename}` : req.body.gambar_inventaris };
-  const data = await updateInventaris(req.params.id, payload);
-  return sendResponse(res, 200, 'success', 'Inventaris berhasil diubah', data);
+  try {
+    const existing = await getInventarisById(req.params.id);
+    if (!existing) throw new AppError('Inventaris tidak ditemukan', 404);
+
+    let gambarUrl = existing.gambar_inventaris;
+    if (req.file) {
+      const safeName = req.file.originalname.replace(/[^a-z0-9._-]/gi, '_');
+      const blob = await put(`inventaris/${Date.now()}-${safeName}`, req.file.buffer, {
+        access: 'public',
+        contentType: req.file.mimetype,
+      });
+      gambarUrl = blob.url;
+
+      if (existing.gambar_inventaris) {
+        try {
+          await del(existing.gambar_inventaris);
+        } catch (error) {
+          console.error('Failed to delete old inventaris blob:', error);
+        }
+      }
+    }
+
+    const payload = { ...req.body, gambar_inventaris: gambarUrl };
+    const data = await updateInventaris(req.params.id, payload);
+    return sendResponse(res, 200, 'success', 'Inventaris berhasil diubah', data);
+  } catch (error) {
+    throw error;
+  }
 });
 
 const destroy = asyncHandler(async (req, res) => {
-  await deleteInventaris(req.params.id);
-  return sendResponse(res, 200, 'success', 'Inventaris berhasil dihapus', null);
+  try {
+    const existing = await getInventarisById(req.params.id);
+    if (!existing) throw new AppError('Inventaris tidak ditemukan', 404);
+
+    await deleteInventaris(req.params.id);
+
+    if (existing.gambar_inventaris) {
+      try {
+        await del(existing.gambar_inventaris);
+      } catch (error) {
+        console.error('Failed to delete inventaris blob:', error);
+      }
+    }
+
+    return sendResponse(res, 200, 'success', 'Inventaris berhasil dihapus', null);
+  } catch (error) {
+    throw error;
+  }
 });
 
 module.exports = { available, listOrgInventaris, orgAvailable, detail, store, update, destroy };

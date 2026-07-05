@@ -2,6 +2,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/appError');
 const { sendResponse } = require('../utils/response');
 const { getPagination } = require('../utils/pagination');
+const { put } = require('@vercel/blob');
 const { createPengajuan, listPengajuanMe, countPengajuanMe, getPengajuanById, getPengajuanOrganisasiDetail, listPengajuanOrganisasi, countPengajuanOrganisasi, updatePengajuanStatus, returnPengajuan } = require('../services/pengajuanService');
 
 const parseItems = (items) => {
@@ -18,18 +19,30 @@ const parseItems = (items) => {
 };
 
 const store = asyncHandler(async (req, res) => {
-  const payload = req.body;
-  const items = parseItems(payload.items);
-  if (items.length === 0) throw new AppError('items wajib diisi', 422);
-  if (!req.file) throw new AppError('surat_pengajuan wajib diupload', 422);
-  const data = await createPengajuan({
-    ...payload,
-    items,
-    user_id: req.user.user_id,
-    status: 'pending',
-    surat_pengajuan: `${process.env.APP_URL}/uploads/surat/${req.file.filename}`,
-  });
-  return sendResponse(res, 201, 'success', 'Pengajuan berhasil dibuat', data);
+  try {
+    const payload = req.body;
+    const items = parseItems(payload.items);
+    if (items.length === 0) throw new AppError('items wajib diisi', 422);
+    if (!req.file) throw new AppError('surat_pengajuan wajib diupload', 422);
+
+    const safeName = req.file.originalname.replace(/[^a-z0-9._-]/gi, '_');
+    const blob = await put(`surat-pengajuan/${Date.now()}-${safeName}`, req.file.buffer, {
+      access: 'public',
+      contentType: req.file.mimetype,
+    });
+
+    const data = await createPengajuan({
+      ...payload,
+      items,
+      user_id: req.user.user_id,
+      status: 'pending',
+      surat_pengajuan: blob.url,
+    });
+
+    return sendResponse(res, 201, 'success', 'Pengajuan berhasil dibuat', data);
+  } catch (error) {
+    throw error;
+  }
 });
 
 const me = asyncHandler(async (req, res) => {
